@@ -1,0 +1,944 @@
+.booking-confirm-page {
+    padding-top: 100px;
+    /* Space for fixed header */
+    min-height: 100vh;
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-bottom: 50px;
+}
+
+.container {
+    max-width: 800px;
+    width: 90%;
+}
+
+.booking-card {
+    background: white;
+    border-radius: 20px;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.card-header {
+    background: #c62828;
+    color: white;
+    padding: 30px;
+    text-align: center;
+}
+
+.card-header h2 {
+    margin: 0;
+    font-size: 2rem;
+    letter-spacing: 1px;
+}
+
+.card-header p {
+    margin: 10px 0 0;
+    opacity: 0.9;
+}
+
+.card-body {
+    padding: 40px;
+}
+
+.trip-summary {
+    background: #f8f9fa;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 30px;
+}
+
+.route-details {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 30px;
+    padding-bottom: 25px;
+    border-bottom: 1px dashed #ccc;
+}
+
+.detail-group label {
+    font-size: 0.8rem;
+    color: #666;
+    text-transform: uppercase;
+    display: block;
+}
+
+.detail-group h3 {
+    margin: 5px 0 0;
+    font-size: 1.8rem;
+    color: #333;
+}
+
+.arrow {
+    font-size: 2rem;
+    color: #c62828;
+}
+
+.info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.info-item .icon {
+    font-size: 1.5rem;
+    background: white;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+}
+
+.info-text label {
+    font-size: 0.75rem;
+    color: #777;
+    display: block;
+}
+
+.info-text p {
+    margin: 2px 0 0;
+    font-weight: 600;
+    color: #333;
+}
+
+.price-breakdown {
+    border-top: 2px solid #eee;
+    padding-top: 30px;
+}
+
+.price-breakdown h3 {
+    margin-bottom: 20px;
+    color: #444;
+}
+
+.price-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 15px;
+    color: #555;
+}
+
+.price-row.total {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #c62828;
+}
+
+.card-footer {
+    padding: 30px 40px;
+    background: #fdfdfd;
+    display: flex;
+    justify-content: flex-end;
+    gap: 20px;
+    border-top: 1px solid #eee;
+}
+
+.btn-secondary {
+    padding: 12px 30px;
+    border: 2px solid #ddd;
+    background: transparent;
+    color: #666;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-secondary:hover {
+    border-color: #c62828;
+    color: #c62828;
+    background: #fff5f5;
+}
+
+.btn-secondary .icon {
+    font-size: 1.2rem;
+}
+
+.btn-confirm {
+    padding: 12px 40px;
+    background: #c62828;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 1.1rem;
+    transition: all 0.3s;
+    box-shadow: 0 4px 15px rgba(198, 40, 40, 0.3);
+}
+
+.btn-confirm:hover {
+    background: #b71c1c;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(198, 40, 40, 0.4);
+}
+
+.btn-confirm:disabled {
+    background: #e57373;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.loading-state {
+    text-align: center;
+    padding-top: 100px;
+}
+
+.bus-loader {
+    font-size: 4rem;
+    animation: drive 2s infinite linear;
+    display: inline-block;
+}
+
+@keyframes drive {
+    0% {
+        transform: translateX(-20px);
+    }
+
+    50% {
+        transform: translateX(20px);
+    }
+
+    100% {
+        transform: translateX(-20px);
+    }
+}
+
+.passenger-info {
+    margin: 25px 0;
+    padding: 20px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+}
+
+.passenger-info label {
+    display: block;
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+}
+
+.passenger-info input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+}
+
+.passenger-info input:focus {
+    outline: none;
+    border-color: #4facfe;
+    box-shadow: 0 0 0 3px rgba(79, 172, 254, 0.1);
+}
+
+.passenger-details-section {
+    margin: 30px 0;
+    padding: 25px;
+    background: #f8f9fa;
+    border-radius: 15px;
+    border: 1px solid #e9ecef;
+}
+
+.passenger-details-section h3 {
+    margin: 0 0 20px 0;
+    color: #333;
+    font-size: 1.3rem;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 10px;
+}
+
+.passengers-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.passenger-entry {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.passenger-header {
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f0f0f0;
+    color: #c62828;
+}
+
+.passenger-form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+}
+
+.form-row .full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 8px;
+    font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group select {
+    padding: 12px 16px;
+    border: 2px solid #dee2e6;
+    border-radius: 8px;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    background: white;
+}
+
+.form-group input:focus,
+.form-group select:focus {
+    outline: none;
+    border-color: #c62828;
+    box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.1);
+}
+
+.form-group input::placeholder {
+    color: #adb5bd;
+}
+
+@media (max-width: 768px) {
+    .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .info-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Progress Stepper Styles */
+.stepper {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0.5;
+    transition: all 0.3s ease;
+}
+
+.step.active {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+.step.completed {
+    opacity: 0.8;
+}
+
+.step-num {
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    background: #e57373;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 1rem;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+}
+
+.step.active .step-num {
+    background: white;
+    color: #c62828;
+    transform: scale(1.1);
+}
+
+.step.active .step-label {
+    font-weight: 700;
+}
+
+.step.completed .step-num {
+    background: #4caf50;
+    position: relative;
+}
+
+.step.completed .step-num::after {
+    content: "✓";
+    font-size: 1.2rem;
+}
+
+.step.completed .step-num {
+    font-size: 0;
+}
+
+.step-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.step-divider {
+    height: 3px;
+    width: 40px;
+    background: rgba(255, 255, 255, 0.3);
+    border-radius: 2px;
+}
+
+/* Food Selection Enhancements */
+.food-header-flex {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px dashed #eee;
+}
+
+.food-total-badge {
+    background: #fff5f5;
+    border: 1.5px solid #c62828;
+    padding: 10px 20px;
+    border-radius: 30px;
+    color: #c62828;
+    font-weight: 700;
+    box-shadow: 0 4px 12px rgba(198, 40, 40, 0.1);
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.02);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+.loyalty-section {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: none;
+}
+
+.price-breakdown {
+    border-top: 2px solid #eee;
+    padding-top: 30px;
+}
+
+@media (max-width: 600px) {
+    .stepper {
+        gap: 8px;
+    }
+
+    .step-divider {
+        width: 20px;
+    }
+
+    .step-label {
+        font-size: 0.7rem;
+    }
+
+    .food-header-flex {
+        flex-direction: column;
+        gap: 15px;
+    }
+}
+
+/* Enhanced Food Menu Styles */
+
+.category-block {
+    margin-bottom: 2.5rem;
+}
+
+.category-title {
+    font-size: 1.4rem;
+    color: #444;
+    margin-bottom: 1.2rem;
+    padding-left: 15px;
+    border-left: 4px solid #c62828;
+    text-transform: capitalize;
+}
+
+.food-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 25px;
+}
+
+.food-item-card {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    border: 1px solid #f0f0f0;
+    position: relative;
+    overflow: hidden;
+}
+
+.food-item-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(0, 0, 0, 0.1);
+    border-color: #ffdce0;
+}
+
+.food-item-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: linear-gradient(90deg, #c62828, #ff8a80);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.food-item-card:hover::before {
+    opacity: 1;
+}
+
+.food-info h4 {
+    margin: 0 0 8px 0;
+    color: #2d3436;
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.food-desc {
+    font-size: 0.9rem;
+    color: #636e72;
+    margin: 0 0 15px 0;
+    line-height: 1.5;
+    min-height: 42px;
+    /* Approx 2 lines */
+}
+
+.food-price {
+    display: inline-block;
+    padding: 6px 14px;
+    background: #fff0f1;
+    color: #c62828;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 15px;
+}
+
+.quantity-control {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f8f9fa;
+    padding: 5px;
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+}
+
+.quantity-control button {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: none;
+    background: white;
+    color: #c62828;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.quantity-control button:hover:not(:disabled) {
+    background: #c62828;
+    color: white;
+    transform: scale(1.05);
+}
+
+.quantity-control button:disabled {
+    color: #ccc;
+    cursor: not-allowed;
+    background: #f5f5f5;
+    box-shadow: none;
+}
+
+.quantity-control .qty {
+    font-weight: 700;
+    font-size: 1.1rem;
+    color: #333;
+    min-width: 30px;
+    text-align: center;
+}
+
+/* Payment UI Styles */
+
+.payment-layout {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 30px;
+    align-items: start;
+}
+
+.payment-methods-section h3,
+.payment-summary-section h3 {
+    margin-bottom: 20px;
+    color: #444;
+    font-size: 1.3rem;
+    border-bottom: 2px solid #eee;
+    padding-bottom: 10px;
+}
+
+.payment-options-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.bank-select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: white;
+    font-size: 1rem;
+    color: #333;
+}
+
+.payment-form-mock input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    font-size: 1rem;
+    margin-top: 5px;
+    transition: border-color 0.3s;
+}
+
+.payment-form-mock input:focus,
+.bank-select:focus {
+    border-color: #c62828;
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(198, 40, 40, 0.1);
+}
+
+
+.payment-option-card {
+    background: white;
+    border: 2px solid #eee;
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.payment-option-card:hover {
+    border-color: #ffcdd2;
+    background: #fff5f5;
+}
+
+.payment-option-card.selected {
+    border-color: #c62828;
+    background: #fff5f5;
+    box-shadow: 0 4px 10px rgba(198, 40, 40, 0.1);
+}
+
+.method-icon {
+    display: block;
+    font-size: 2rem;
+    margin-bottom: 8px;
+}
+
+.method-name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: #555;
+}
+
+.radio-check {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 16px;
+    height: 16px;
+    border: 2px solid #ddd;
+    border-radius: 50%;
+}
+
+.payment-option-card.selected .radio-check {
+    background: #c62828;
+    border-color: #c62828;
+    box-shadow: inset 0 0 0 3px white;
+}
+
+.payment-form-mock {
+    background: #f9f9f9;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px dashed #ccc;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.btn-verify {
+    background: #4caf50;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    cursor: not-allowed;
+    opacity: 0.7;
+    margin-top: 10px;
+}
+
+/* Right Column Summary Styles */
+
+.loyalty-card-wrapper {
+    background: linear-gradient(135deg, #2c3e50, #4ca1af);
+    color: white;
+    padding: 20px;
+    border-radius: 15px;
+    margin-bottom: 20px;
+    box-shadow: 0 8px 20px rgba(76, 161, 175, 0.3);
+}
+
+.loyalty-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.points-display {
+    text-align: center;
+    margin-bottom: 15px;
+}
+
+.points-val {
+    display: block;
+    font-size: 2.5rem;
+    font-weight: 800;
+}
+
+.points-lbl {
+    font-size: 0.85rem;
+    opacity: 0.8;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.redeem-toggle {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 10px;
+    border-radius: 8px;
+}
+
+.discount-info {
+    margin-top: 10px;
+    text-align: center;
+    font-weight: bold;
+    color: #a7ffeb;
+}
+
+/* Switch Slider */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 40px;
+    height: 20px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    transition: .4s;
+    border-radius: 20px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 16px;
+    width: 16px;
+    left: 2px;
+    bottom: 2px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked+.slider {
+    background-color: #4caf50;
+}
+
+input:checked+.slider:before {
+    transform: translateX(20px);
+}
+
+.card-incentive-box {
+    background: white;
+    border: 2px dashed #ffb74d;
+    padding: 15px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.incentive-icon {
+    font-size: 2rem;
+}
+
+.btn-sm-apply {
+    margin-left: auto;
+    background: #ff9800;
+    color: white;
+    border: none;
+    padding: 5px 15px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+/* Final Price Card */
+.final-price-card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    border: 1px solid #eee;
+}
+
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    color: #555;
+    font-size: 0.95rem;
+}
+
+.summary-row.discount {
+    color: #4caf50;
+    font-weight: 600;
+}
+
+.divider {
+    height: 1px;
+    background: #eee;
+    margin: 15px 0;
+}
+
+.summary-total {
+    display: flex;
+    justify-content: space-between;
+    font-size: 1.3rem;
+    font-weight: 800;
+    color: #c62828;
+}
+
+@media (max-width: 768px) {
+    .payment-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .payment-options-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}

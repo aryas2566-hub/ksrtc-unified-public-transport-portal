@@ -1,0 +1,137 @@
+<div class="confirmation-page">
+    <div class="container" *ngIf="!loading && booking">
+        <div class="success-banner">
+            <div class="success-icon">✓</div>
+            <h1>Booking Confirmed!</h1>
+            <p>Your ticket has been booked successfully</p>
+        </div>
+
+        <div class="receipt-card">
+            <!-- Header -->
+            <div class="receipt-header">
+                <div class="logo-section">
+                    <h2>KSRTC</h2>
+                    <span>Official State Transport</span>
+                </div>
+                <div class="ticket-number">
+                    <label>TICKET #</label>
+                    <span>{{ booking.id }}</span>
+                </div>
+            </div>
+
+            <!-- Journey Details -->
+            <div class="journey-section">
+                <div class="route-display">
+                    <div class="stop">
+                        <label>FROM</label>
+                        <h3>{{ booking.schedule.route.source }}</h3>
+                        <span class="time">{{ booking.schedule.departure_time }}</span>
+                    </div>
+
+                    <div class="route-visual">
+                        <div class="date-badge">{{ booking.schedule.travel_date | date:'EEE, MMM d' }}</div>
+                        <div class="route-line">
+                            <i class="dot"></i>
+                            <div class="line"></div>
+                            <span class="bus-emoji">🚌</span>
+                            <div class="line"></div>
+                            <i class="dot"></i>
+                        </div>
+                        <div class="bus-number">BUS: {{ booking.schedule.bus.bus_number }}</div>
+                    </div>
+
+                    <div class="stop text-right">
+                        <label>TO</label>
+                        <h3>{{ booking.schedule.route.destination }}</h3>
+                        <span class="time">{{ booking.schedule.arrival_time }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Passenger & Booking Details -->
+            <div class="details-section">
+                <h3>Passenger Information</h3>
+                <div class="passengers-receipt-list">
+                    <div class="passenger-receipt-item" *ngFor="let p of booking.passengers">
+                        <div class="details-grid">
+                            <div class="detail-item">
+                                <label>Name</label>
+                                <p>{{ p.name }}</p>
+                            </div>
+                            <div class="detail-item">
+                                <label>Age / Gender</label>
+                                <p>{{ p.age }}Y / {{ p.gender }}</p>
+                            </div>
+                            <div class="detail-item">
+                                <label>Seat Number</label>
+                                <p class="highlight">Seat {{ p.seat_number }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="food-receipt-section" *ngIf="booking.food_orders && booking.food_orders.length > 0">
+                    <h3 style="margin-top: 30px;">Food Service</h3>
+                    <div class="food-orders-list">
+                        <div class="food-order-item" *ngFor="let order of booking.food_orders">
+                            <div class="food-main">
+                                <span class="food-name">{{ order.food_item_details.name }}</span>
+                                <span class="food-qty">x{{ order.quantity }}</span>
+                            </div>
+                            <span class="food-price">₹{{ order.food_item_details.price * order.quantity }}</span>
+                        </div>
+                    </div>
+                </div>
+
+
+                <h3 style="margin-top: 30px;">Contact & Booking Details</h3>
+                <div class="details-grid">
+                    <div class="detail-item">
+                        <label>Contact Phone</label>
+                        <p>{{ booking.passenger_phone }}</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Contact Email</label>
+                        <p>{{ booking.passenger_email }}</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Booking Date</label>
+                        <p>{{ booking.booking_date | date:'medium' }}</p>
+                    </div>
+                    <div class="detail-item">
+                        <label>Total Fare</label>
+                        <p class="highlight">₹{{ booking.total_amount }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="receipt-footer">
+                <p class="note">Please arrive at the boarding point 15 minutes before departure time.</p>
+                <p class="note">Carry a valid ID proof for verification.</p>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="actions no-print">
+            <button class="btn-secondary" (click)="printReceipt()">
+                🖨️ Print Receipt
+            </button>
+            <button class="btn-primary" (click)="goToBookings()">
+                View My Bookings
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div class="loading-state" *ngIf="loading">
+        <div class="bus-loader">🚌</div>
+        <p>Loading your booking details...</p>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-state" *ngIf="error && !loading">
+        <h3>{{ error }}</h3>
+        <button class="btn-primary" routerLink="/">Go to Home</button>
+    </div>
+</div>

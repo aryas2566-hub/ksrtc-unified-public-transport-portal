@@ -1,0 +1,213 @@
+<div class="search-results-page">
+  <div class="results-header">
+    <div class="container">
+      <div class="header-flex">
+        <div class="search-path">
+          <span class="city">{{ schedules.length > 0 ? schedules[0].route?.source : 'Search' }}</span>
+          <span class="arrow">→</span>
+          <span class="city">{{ schedules.length > 0 ? schedules[0].route?.destination : 'Results' }}</span>
+        </div>
+        <div class="search-meta" *ngIf="schedules.length > 0">
+          <span class="pill">{{ schedules[0].travel_date | date:'fullDate' }}</span>
+          <span class="pill">{{ schedules.length }} Buses Available</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container main-content">
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="state-container loading">
+      <div class="loader-box">
+        <div class="bus-loader">🚌</div>
+        <div class="road-line"></div>
+      </div>
+      <h2>Checking Availability</h2>
+      <p>Please wait while we fetch the most comfortable rides for you.</p>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && schedules.length === 0" class="state-container empty">
+      <div class="icon-circle">🚌</div>
+      <h2>No Direct Buses Found</h2>
+      <p>We couldn't find any schedules for this route on the selected date.</p>
+      <button class="btn-primary" routerLink="/">Modify Search</button>
+    </div>
+
+    <!-- Schedule list -->
+    <div *ngIf="!loading && schedules.length > 0" class="schedule-list">
+      <div class="schedule-card" *ngFor="let s of schedules">
+        <div class="card-body">
+          <div class="bus-brand-section">
+            <div class="bus-type-tag" [attr.data-type]="s.bus?.bus_type">
+              {{ s.bus?.bus_type }}
+            </div>
+            <h3 class="bus-name">KSRTC {{ s.bus?.bus_type }} Service</h3>
+            <div class="bus-id">ID: #{{ s.bus?.bus_number }}</div>
+
+            <div class="rating-box">
+              <div class="stars">
+                <div class="stars-outer">
+                  <div class="stars-inner" [style.width.%]="(s.bus?.average_rating / 5) * 100"></div>
+                </div>
+              </div>
+              <span class="rating-value">{{ s.bus?.average_rating | number:'1.1-1' }}</span>
+              <span class="rating-count">({{ s.bus?.total_reviews }} Reviews)</span>
+            </div>
+
+            <div *ngIf="s.is_reached" class="reached-tag">
+              ✅ Reached
+            </div>
+            <div *ngIf="s.is_departed && !s.is_reached" class="departed-tag">
+              🚌 Departed
+            </div>
+          </div>
+
+          <div class="journey-details">
+            <div class="time-block">
+              <div class="time">{{ s.departure_time }}</div>
+              <div class="city">{{ s.route?.source }}</div>
+            </div>
+
+            <div class="route-visual">
+              <div class="duration-label">{{ s.route?.distance_km }} KM</div>
+              <div class="track">
+                <span class="dot"></span>
+                <span class="line"></span>
+                <span class="dot highlight"></span>
+              </div>
+              <div class="route-num">Route {{ s.route?.route_number }}</div>
+            </div>
+
+            <div class="time-block text-right">
+              <div class="time">{{ s.arrival_time }}</div>
+              <div class="city">{{ s.route?.destination }}</div>
+            </div>
+          </div>
+
+          <div class="pricing-section">
+            <div class="price-box">
+              <span class="cur">₹</span>
+              <span class="val">{{ s.fare | number:'1.0-0' }}</span>
+            </div>
+            <div class="seat-badge" [class.low]="s.bus?.total_seats < 10" *ngIf="!s.is_departed">
+              <span class="icon">💺</span>
+              {{ s.bus?.total_seats }} Seats Left
+            </div>
+            <div class="reached-text" *ngIf="s.is_reached">
+              Reached at {{ s.arrival_time }}
+            </div>
+            <div class="departed-text" *ngIf="s.is_departed && !s.is_reached">
+              Started at {{ s.departure_time }}
+            </div>
+            <button class="btn-select" [disabled]="s.is_departed" (click)="toggleView(s.id, 'seats')">
+              {{ s.is_reached ? 'Reached Destination' : (s.is_departed ? 'Bus Departed' : (expandedScheduleId === s.id
+              && activeTab === 'seats' ? 'Close
+              Selection' : 'Select Seat')) }}
+            </button>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <div class="action-btn" [class.active]="expandedScheduleId === s.id && activeTab === 'amenities'"
+            (click)="toggleView(s.id, 'amenities')">
+            <span class="icon">✨</span> Amenities
+          </div>
+          <div class="action-btn" [class.active]="expandedScheduleId === s.id && activeTab === 'reviews'"
+            (click)="toggleView(s.id, 'reviews')">
+            <span class="icon">⭐</span> Reviews
+          </div>
+          <div class="action-btn" [class.active]="expandedScheduleId === s.id && activeTab === 'map'"
+            (click)="toggleView(s.id, 'map')">
+            <span class="icon">🗺️</span> Route Map
+          </div>
+          <div class="spacer"></div>
+          <div class="policy-link">Cancellation Policy</div>
+        </div>
+
+        <!-- Expansion Content -->
+        <div class="expansion-content" *ngIf="expandedScheduleId === s.id">
+
+          <!-- Seats View -->
+          <div class="seats-view" *ngIf="activeTab === 'seats'">
+            <h4>Select Your Seat</h4>
+            <div class="bus-layout">
+              <div class="driver-section">Driver</div>
+              <div class="seats-grid">
+                <ng-container *ngFor="let seat of currentSeats; let i = index">
+                  <div class="seat" [class.booked]="seat.booked" [class.selected]="seat.selected"
+                    [class.locked]="seat.locked" (click)="toggleSeat(seat)">
+                    {{ seat.id }}
+                  </div>
+                  <!-- Aisle spacer after every 2 seats, but only if not at the end of a 4-seat row -->
+                  <div class="aisle-spacer" *ngIf="(i + 1) % 2 === 0 && (i + 1) % 4 !== 0"></div>
+                </ng-container>
+              </div>
+            </div>
+            <div class="seats-legend">
+              <div class="legend-item"><span class="seat-dot available"></span> Available</div>
+              <div class="legend-item"><span class="seat-dot selected"></span> Selected</div>
+              <div class="legend-item"><span class="seat-dot booked"></span> Booked</div>
+              <div class="legend-item"><span class="seat-dot locked"></span> Locked</div>
+            </div>
+            <button class="btn-primary-small confirm-btn" (click)="proceedToBooking(s)">Proceed to Booking</button>
+          </div>
+
+          <!-- Reviews View -->
+          <div class="reviews-view" *ngIf="activeTab === 'reviews'">
+            <h4>Customer Reviews</h4>
+            <div *ngIf="loadingReviews" class="mini-loader">Loading reviews...</div>
+            <div *ngIf="!loadingReviews && activeReviews.length === 0" class="no-data">No reviews yet for this bus.
+            </div>
+            <div class="review-item" *ngFor="let r of activeReviews">
+              <div class="review-meta">
+                <span class="r-user">{{ r.user }}</span>
+                <span class="r-rating">⭐ {{ r.rating }}</span>
+                <span class="r-date">{{ r.created_at | date }}</span>
+              </div>
+              <p class="r-text">{{ r.review }}</p>
+            </div>
+          </div>
+
+          <!-- Amenities View -->
+          <div class="amenities-view" *ngIf="activeTab === 'amenities'">
+            <h4>Bus Amenities</h4>
+            <div class="amenity-grid">
+              <div class="amenity-item"><span class="a-icon">❄️</span> AC</div>
+              <div class="amenity-item"><span class="a-icon">🔌</span> Charging</div>
+              <div class="amenity-item"><span class="a-icon">🥤</span> Water</div>
+              <div class="amenity-item"><span class="a-icon">📶</span> Wi-Fi</div>
+              <div class="amenity-item"><span class="a-icon">📺</span> TV</div>
+              <div class="amenity-item"><span class="a-icon">🛌</span> Blanket</div>
+            </div>
+          </div>
+
+          <!-- Route Map View -->
+          <div class="map-view" *ngIf="activeTab === 'map'">
+            <h4>Route Information</h4>
+            <div class="route-map-placeholder">
+              <div class="map-step">
+                <span class="step-dot"></span>
+                <div class="step-info">
+                  <strong>{{ s.route?.source }}</strong>
+                  <p>Departure: {{ s.departure_time }}</p>
+                </div>
+              </div>
+              <div class="map-step">
+                <span class="step-dot"></span>
+                <div class="step-info">
+                  <strong>{{ s.route?.destination }}</strong>
+                  <p>Arrival: {{ s.arrival_time }}</p>
+                </div>
+              </div>
+              <div class="map-line"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>

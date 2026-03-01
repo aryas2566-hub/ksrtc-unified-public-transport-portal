@@ -1,0 +1,81 @@
+<div class="complaint-container">
+    <div class="complaint-card">
+        <div class="complaint-header">
+            <h1>Public Complaint & Review Box</h1>
+            <p>We value your feedback. Please let us know how we can improve.</p>
+        </div>
+
+        <div *ngIf="successMessage" class="alert alert-success">
+            {{ successMessage }}
+        </div>
+        <div *ngIf="errorMessage" class="alert alert-danger">
+            {{ errorMessage }}
+        </div>
+
+        <form (ngSubmit)="onSubmit()" #complaintForm="ngForm">
+            <div class="form-group">
+                <label>Category</label>
+                <select [(ngModel)]="complaint.category" name="category" required class="form-control">
+                    <option value="GENERAL">General Complaint</option>
+                    <option value="REVIEW">Bus Review & Rating</option>
+                    <option value="LOST_CARD">Lost Card Report</option>
+                    <option value="CONCESSION">Concession Issue</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Subject</label>
+                <input type="text" [(ngModel)]="complaint.subject" name="subject" required class="form-control"
+                    placeholder="Brief summary of your issue">
+            </div>
+
+            <!-- Review Specific Fields -->
+            <div *ngIf="complaint.category === 'REVIEW'" class="row">
+                <div class="form-group col">
+                    <label>Select Bus</label>
+                    <select [(ngModel)]="complaint.bus" name="bus" required class="form-control">
+                        <option [ngValue]="null" disabled>Select a bus</option>
+                        <option *ngFor="let b of buses" [value]="b.id">{{ b.bus_number }} ({{ b.bus_type }})</option>
+                    </select>
+                </div>
+                <div class="form-group col">
+                    <label>Rating (1-5)</label>
+                    <select [(ngModel)]="complaint.rating" name="rating" required class="form-control">
+                        <option [ngValue]="null" disabled>Rate</option>
+                        <option value="5">5 - Excellent</option>
+                        <option value="4">4 - Good</option>
+                        <option value="3">3 - Average</option>
+                        <option value="2">2 - Poor</option>
+                        <option value="1">1 - Terrible</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Lost Card Specific Fields -->
+            <div *ngIf="complaint.category === 'LOST_CARD'" class="form-group">
+                <label>Card Number</label>
+                <input type="text" [(ngModel)]="complaint.card_number" name="card_number" required class="form-control"
+                    placeholder="Enter the 16-digit card number to block">
+            </div>
+
+            <!-- Concession Specific Fields -->
+            <div *ngIf="complaint.category === 'CONCESSION'" class="form-group">
+                <label>Concession Application ID</label>
+                <input type="number" [(ngModel)]="complaint.concession_id" name="concession_id" required
+                    class="form-control" placeholder="Enter your Concession Application ID (e.g., 5)">
+            </div>
+
+            <div class="form-group">
+                <label>Description</label>
+                <textarea [(ngModel)]="complaint.description" name="description" required class="form-control"
+                    placeholder="Detailed explanation..." rows="4"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn-submit" [disabled]="!complaintForm.form.valid || submitting">
+                    {{ submitting ? 'Submitting...' : 'Submit Feedback' }}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

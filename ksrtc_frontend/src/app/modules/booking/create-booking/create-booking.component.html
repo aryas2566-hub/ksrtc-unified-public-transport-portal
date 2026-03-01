@@ -1,0 +1,315 @@
+<div class="booking-confirm-page">
+    <div class="container" *ngIf="!loading && schedule">
+        <div class="booking-card">
+            <div class="card-header">
+                <h2>Confirm Your Booking</h2>
+                <!-- Progress Stepper -->
+                <div class="stepper">
+                    <div class="step" [class.active]="bookingStep === 1" [class.completed]="bookingStep > 1">
+                        <span class="step-num">1</span>
+                        <span class="step-label">Passengers</span>
+                    </div>
+                    <div class="step-divider" *ngIf="schedule.route.distance_km > 50"></div>
+                    <div class="step" *ngIf="schedule.route.distance_km > 50" [class.active]="bookingStep === 2"
+                        [class.completed]="bookingStep > 2">
+                        <span class="step-num">2</span>
+                        <span class="step-label">Food Menu</span>
+                    </div>
+                    <div class="step-divider"></div>
+                    <div class="step" [class.active]="bookingStep === 3" [class.completed]="bookingStep > 3">
+                        <span class="step-num">{{ schedule.route.distance_km > 50 ? 3 : 2 }}</span>
+                        <span class="step-label">Payment</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-body">
+                <!-- STEP 1: TRIP SUMMARY & PASSENGERS -->
+                <div *ngIf="bookingStep === 1">
+                    <div class="trip-summary">
+                        <div class="route-details">
+                            <div class="detail-group">
+                                <label>From</label>
+                                <h3>{{ schedule.route.source }}</h3>
+                            </div>
+                            <div class="arrow">→</div>
+                            <div class="detail-group">
+                                <label>To</label>
+                                <h3>{{ schedule.route.destination }}</h3>
+                            </div>
+                        </div>
+
+                        <div class="info-grid">
+                            <div class="info-item">
+                                <span class="icon">📅</span>
+                                <div class="info-text">
+                                    <label>Date</label>
+                                    <p>{{ schedule.travel_date | date:'fullDate' }}</p>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <span class="icon">⏰</span>
+                                <div class="info-text">
+                                    <label>Departure</label>
+                                    <p>{{ schedule.departure_time }}</p>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <span class="icon">💺</span>
+                                <div class="info-text">
+                                    <label>Seat Numbers</label>
+                                    <p>{{ seatNumbers.join(', ') }}</p>
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <span class="icon">🚌</span>
+                                <div class="info-text">
+                                    <label>Bus Type</label>
+                                    <p>{{ schedule.bus.bus_type }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="passenger-details-section">
+                        <h3>Contact Information</h3>
+                        <div class="passenger-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="contactPhone">Phone Number *</label>
+                                    <input type="tel" id="contactPhone" [(ngModel)]="contactPhone"
+                                        placeholder="10-digit mobile number" maxlength="10" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="contactEmail">Email Address *</label>
+                                    <input type="email" id="contactEmail" [(ngModel)]="contactEmail"
+                                        placeholder="your.email@example.com" required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h3 style="margin-top: 2rem;">Passenger Details</h3>
+                        <div class="passengers-list">
+                            <div class="passenger-entry card" *ngFor="let p of passengers; let i = index">
+                                <div class="passenger-header">
+                                    <strong>Passenger {{ i + 1 }} - Seat {{ p.seat_number }}</strong>
+                                </div>
+                                <div class="passenger-form">
+                                    <div class="form-row">
+                                        <div class="form-group full-width">
+                                            <label>Full Name *</label>
+                                            <input type="text" [(ngModel)]="p.name" placeholder="Enter full name"
+                                                required>
+                                        </div>
+                                    </div>
+                                    <div class="form-row">
+                                        <div class="form-group">
+                                            <label>Age *</label>
+                                            <input type="number" [(ngModel)]="p.age" placeholder="Age" min="1" max="120"
+                                                required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Gender *</label>
+                                            <select [(ngModel)]="p.gender" required>
+                                                <option value="">Select Gender</option>
+                                                <option value="Male">Male</option>
+                                                <option value="Female">Female</option>
+                                                <option value="Other">Other</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 2: FOOD MENU -->
+                <div *ngIf="bookingStep === 2">
+                    <div class="food-selection" *ngIf="availableFoodItems.length > 0">
+                        <div class="food-header-flex">
+                            <div>
+                                <h3>Select Your Meals</h3>
+                                <p class="section-subtitle">Add delicious food items for your long journey</p>
+                            </div>
+                            <div class="food-total-badge">
+                                <span>Selected: ₹{{ totalFoodCost | number:'1.2-2' }}</span>
+                            </div>
+                        </div>
+
+                        <div class="category-block" *ngFor="let cat of foodCategories">
+                            <h4 class="category-title">{{ cat }}</h4>
+                            <div class="food-grid">
+                                <div class="food-item-card" *ngFor="let item of categorizedFood[cat]">
+                                    <div class="food-info">
+                                        <h4>{{ item.name }}</h4>
+                                        <p class="food-desc">{{ item.description }}</p>
+                                        <span class="food-price">₹{{ item.price }}</span>
+                                    </div>
+                                    <div class="quantity-control">
+                                        <button (click)="updateFoodQuantity(item, -1)"
+                                            [disabled]="item.requestedQuantity === 0">-</button>
+                                        <span class="qty">{{ item.requestedQuantity || 0 }}</span>
+                                        <button (click)="updateFoodQuantity(item, 1)">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STEP 3: PAYMENT / SUMMARY -->
+                <div *ngIf="bookingStep === 3">
+                    <div class="payment-layout">
+                        <!-- Left Column: Payment Methods -->
+                        <div class="payment-methods-section">
+                            <h3>Choose Payment Method</h3>
+                            <div class="payment-options-grid">
+                                <div class="payment-option-card" *ngFor="let method of paymentMethods"
+                                    [class.selected]="selectedPaymentMethod === method.id"
+                                    (click)="selectedPaymentMethod = method.id">
+                                    <span class="method-icon">{{ method.icon }}</span>
+                                    <span class="method-name">{{ method.name }}</span>
+                                    <div class="radio-check"></div>
+                                </div>
+                            </div>
+
+                            <!-- Card Form -->
+                            <div class="payment-form-mock" *ngIf="selectedPaymentMethod === 'card'">
+                                <div class="form-group">
+                                    <label>Card Number</label>
+                                    <input type="text" placeholder="0000 0000 0000 0000" maxlength="16">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Expiry Date</label>
+                                        <input type="text" placeholder="MM/YY" maxlength="5">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>CVV</label>
+                                        <input type="password" placeholder="123" maxlength="3">
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Cardholder Name</label>
+                                    <input type="text" placeholder="Name on card">
+                                </div>
+                            </div>
+
+                            <!-- UPI Form -->
+                            <div class="payment-form-mock" *ngIf="selectedPaymentMethod === 'upi'">
+                                <div class="form-group">
+                                    <label>UPI ID</label>
+                                    <input type="text" placeholder="username@upi" [(ngModel)]="upiId"
+                                        [disabled]="isUpiVerified">
+                                </div>
+                                <button class="btn-verify" (click)="verifyUPI()"
+                                    [disabled]="isUpiVerified || isVerifyingUpi">
+                                    <span *ngIf="isVerifyingUpi">Verifying...</span>
+                                    <span *ngIf="!isVerifyingUpi && !isUpiVerified">Verify</span>
+                                    <span *ngIf="isUpiVerified">Verified ✓</span>
+                                </button>
+                            </div>
+
+                            <!-- Net Banking Form -->
+                            <div class="payment-form-mock" *ngIf="selectedPaymentMethod === 'netbanking'">
+                                <div class="form-group">
+                                    <label>Select Bank</label>
+                                    <select class="bank-select">
+                                        <option value="" disabled selected>Choose your bank</option>
+                                        <option value="sbi">State Bank of India</option>
+                                        <option value="hdfc">HDFC Bank</option>
+                                        <option value="icici">ICICI Bank</option>
+                                        <option value="axis">Axis Bank</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right Column: Summary & Wallet -->
+                        <div class="payment-summary-section">
+                            <!-- Smart Wallet -->
+                            <div class="loyalty-card-wrapper" *ngIf="userCard">
+                                <div class="loyalty-header">
+                                    <span class="icon">⭐</span>
+                                    <h4>Smart Wallet</h4>
+                                </div>
+                                <div class="points-display">
+                                    <span class="points-val">{{ userCard.reward_points }}</span>
+                                    <span class="points-lbl">Points Available</span>
+                                </div>
+                                <div class="redeem-toggle" *ngIf="userCard.reward_points > 0">
+                                    <label class="switch">
+                                        <input type="checkbox" [(ngModel)]="usePoints">
+                                        <span class="slider round"></span>
+                                    </label>
+                                    <span class="redeem-text">Redeem for discount</span>
+                                </div>
+                                <p class="discount-info" *ngIf="usePoints">
+                                    Saving: ₹{{ (userCard.reward_points / 10) | number:'1.2-2' }}
+                                </p>
+                            </div>
+
+                            <!-- Advertise Card if not present -->
+                            <div class="card-incentive-box" *ngIf="!userCard">
+                                <div class="incentive-icon">💎</div>
+                                <div class="incentive-details">
+                                    <strong>Get KSRTC Smart Card</strong>
+                                    <p>Earn points on every trip!</p>
+                                </div>
+                                <button class="btn-sm-apply" (click)="applyForCard()">Apply</button>
+                            </div>
+
+                            <!-- Price Breakdown -->
+                            <div class="final-price-card">
+                                <h3>Order Summary</h3>
+                                <div class="summary-row">
+                                    <span>Base Fare ({{ passengers.length }}x)</span>
+                                    <span>₹{{ schedule.fare * passengers.length }}</span>
+                                </div>
+                                <div class="summary-row">
+                                    <span>Service Fee</span>
+                                    <span>₹20.00</span>
+                                </div>
+                                <div class="summary-row" *ngIf="totalFoodCost > 0">
+                                    <span>Food & Beverages</span>
+                                    <span>₹{{ totalFoodCost | number:'1.2-2' }}</span>
+                                </div>
+                                <div class="summary-row discount" *ngIf="usePoints">
+                                    <span>Loyalty Discount</span>
+                                    <span>- ₹{{ (userCard.reward_points / 10) | number:'1.2-2' }}</span>
+                                </div>
+                                <div class="divider"></div>
+                                <div class="summary-total">
+                                    <span>Total Payable</span>
+                                    <span>₹{{ (usePoints ? (grandTotal - (userCard.reward_points / 10) > 0 ? (grandTotal
+                                        - (userCard.reward_points / 10)) : 0) : grandTotal) | number:'1.2-2' }}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-footer">
+                <button class="btn-secondary" (click)="bookingStep === 1 ? goBack() : prevStep()">
+                    <span class="icon">←</span> {{ bookingStep === 1 ? 'Back to Seats' : 'Previous Step' }}
+                </button>
+                <button class="btn-confirm" *ngIf="bookingStep < 3" (click)="nextStep()">
+                    {{ (bookingStep === 1 && schedule.route.distance_km > 50) ? 'Continue to Food Selection' : 'Continue' }} <span
+                        class="icon">→</span>
+                </button>
+                <button class="btn-confirm" *ngIf="bookingStep === 3" [disabled]="bookingInProgress"
+                    (click)="confirmBooking()">
+                    {{ bookingInProgress ? 'Processing...' : 'Confirm & Book' }}
+                </button>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="loading-state" *ngIf="loading">
+        <div class="bus-loader">🚌</div>
+        <p>Loading trip details...</p>
+    </div>
+</div>

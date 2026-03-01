@@ -1,0 +1,438 @@
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(10, 10, 20, 0.9);
+    backdrop-filter: blur(12px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    animation: gatewayFadeIn 0.4s ease-out;
+}
+
+/* Decorative background glow */
+.glow-bg {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(255, 107, 0, 0.45) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    filter: blur(50px);
+    z-index: -1;
+}
+
+.premium-modal {
+    background: rgba(30, 30, 45, 0.8);
+    width: 95%;
+    max-width: 500px;
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: 0 40px 100px -20px rgba(0, 0, 0, 0.7);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    display: flex;
+    flex-direction: column;
+}
+
+/* Header */
+.header {
+    background: rgba(255, 255, 255, 0.03);
+    padding: 18px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ksrtc-logo {
+    font-weight: 900;
+    font-size: 1.1rem;
+    color: #ff6b00;
+    letter-spacing: 1px;
+}
+
+.divider {
+    width: 1px;
+    height: 15px;
+    background: rgba(255, 255, 255, 0.2);
+}
+
+.secure-tag {
+    font-size: 0.8rem;
+    color: #888;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: #888;
+    font-size: 1.8rem;
+    cursor: pointer;
+    line-height: 1;
+}
+
+/* Amount Banner */
+.amount-banner {
+    background: linear-gradient(90deg, rgba(255, 107, 0, 0.1) 0%, rgba(255, 107, 0, 0.02) 100%);
+    padding: 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+}
+
+.amount-banner .label {
+    display: block;
+    font-size: 0.75rem;
+    color: #aaa;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    font-weight: 700;
+}
+
+.amount-banner .val {
+    font-size: 2.2rem;
+    font-weight: 800;
+    color: #ff6b00;
+}
+
+.order-id {
+    font-size: 0.7rem;
+    color: #666;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 4px 10px;
+    border-radius: 20px;
+    margin-bottom: 8px;
+}
+
+/* Gateway Body */
+.gateway-body {
+    display: flex;
+    height: 300px;
+}
+
+.payment-tabs {
+    width: 140px;
+    background: rgba(0, 0, 0, 0.15);
+    border-right: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.payment-tabs button {
+    width: 100%;
+    padding: 20px 15px;
+    background: none;
+    border: none;
+    color: #777;
+    text-align: left;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+    transition: all 0.2s;
+}
+
+.payment-tabs button.active {
+    background: rgba(255, 107, 0, 0.08);
+    color: #ff6b00;
+    box-shadow: inset 4px 0 0 #ff6b00;
+}
+
+.payment-tabs .icon {
+    font-size: 1.2rem;
+}
+
+/* Tab Content */
+.tab-content {
+    flex: 1;
+    padding: 24px;
+    overflow-y: auto;
+}
+
+.tab-content h3 {
+    font-size: 0.95rem;
+    color: #fff;
+    margin-bottom: 20px;
+}
+
+/* UPI Grid */
+.upi-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.upi-item {
+    background: rgba(255, 255, 255, 0.04);
+    border-radius: 12px;
+    padding: 15px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    border: 2px solid transparent;
+    transition: all 0.2s;
+}
+
+.upi-item.selected {
+    border-color: #ff6b00;
+    background: rgba(255, 107, 0, 0.06);
+}
+
+.upi-logo {
+    width: 32px;
+    height: 32px;
+    margin-bottom: 8px;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    border-radius: 6px;
+    background-color: #fff;
+    /* Placeholder style */
+}
+
+/* App Mock Logos */
+.upi-logo.gpay::after {
+    content: 'G';
+    color: #4285F4;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font-size: 1.5rem;
+}
+
+.upi-logo.phonepe::after {
+    content: 'P';
+    color: #5f259f;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font-size: 1.5rem;
+}
+
+.upi-logo.paytm::after {
+    content: 'Pay';
+    color: #00b9f1;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+    font-size: 0.7rem;
+}
+
+.upi-item span {
+    font-size: 0.7rem;
+    color: #ccc;
+    text-align: center;
+}
+
+/* Card Form */
+.card-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.input-group label {
+    display: block;
+    font-size: 0.7rem;
+    color: #888;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+}
+
+.card-form input {
+    width: 100%;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    letter-spacing: 1px;
+}
+
+.card-form .row {
+    display: flex;
+    gap: 12px;
+}
+
+/* Footer & Actions */
+.action-footer {
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.1);
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.btn-pay {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #ff6b00 0%, #ff8c00 100%);
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-weight: 700;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 10px 20px -5px rgba(255, 107, 0, 0.4);
+    transition: transform 0.2s;
+}
+
+.btn-pay:hover:not(:disabled) {
+    transform: translateY(-2px);
+}
+
+.btn-pay:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.loader-box {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.spinner-dot {
+    width: 16px;
+    height: 16px;
+    border: 3px solid rgba(255, 255, 255, 0.2);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+
+.trust-footer {
+    text-align: center;
+    font-size: 0.7rem;
+    color: #555;
+    margin-top: 15px;
+}
+
+/* Animated Overlays */
+.overlay-full {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    animation: overlaySlideUp 0.4s cubic-bezier(0.19, 1, 0.22, 1);
+}
+
+.overlay-full.success {
+    background: #1a1a2e;
+}
+
+.overlay-full.error {
+    background: #1a1a2e;
+}
+
+.anim-container {
+    text-align: center;
+}
+
+.success-icon {
+    width: 70px;
+    height: 70px;
+    background: #4caf50;
+    color: #fff;
+    border-radius: 50%;
+    font-size: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 0 30px rgba(76, 175, 80, 0.4);
+}
+
+.error-icon {
+    width: 70px;
+    height: 70px;
+    background: #f44336;
+    color: #fff;
+    border-radius: 50%;
+    font-size: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+}
+
+.msg {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #fff;
+}
+
+.btn-retry {
+    margin-top: 20px;
+    background: none;
+    border: 1px solid #ff6b00;
+    color: #ff6b00;
+    padding: 8px 24px;
+    border-radius: 20px;
+    cursor: pointer;
+}
+
+/* Animations */
+@keyframes gatewayFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes overlaySlideUp {
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Scrollbar styling */
+.tab-content::-webkit-scrollbar {
+    width: 6px;
+}
+
+.tab-content::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.tab-content::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 10px;
+}

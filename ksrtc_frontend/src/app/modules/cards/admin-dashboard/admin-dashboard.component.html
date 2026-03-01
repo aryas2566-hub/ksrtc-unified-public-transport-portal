@@ -1,0 +1,59 @@
+<div class="admin-dashboard">
+    <div class="admin-header">
+        <h1>KSRTC Admin Central</h1>
+        <p>Unified management hub for all system operations.</p>
+    </div>
+
+    <div *ngIf="loading" class="loader">Gathering system statistics...</div>
+
+    <div *ngIf="!loading" class="stats-overview">
+        <div class="stat-card">
+            <h4>Total Revenue</h4>
+            <div class="stat-value">₹{{ stats.bookings?.total_revenue || 0 }}</div>
+        </div>
+        <div class="stat-card">
+            <h4>Active Bookings</h4>
+            <div class="stat-value">{{ stats.bookings?.active_bookings || 0 }}</div>
+        </div>
+        <div class="stat-card">
+            <h4>Active Cards</h4>
+            <div class="stat-value">{{ stats.cards?.active_cards || 0 }}</div>
+        </div>
+        <div class="stat-card">
+            <h4>Pending Concessions</h4>
+            <div class="stat-value">{{ stats.concessions?.pending_applications || 0 }}</div>
+        </div>
+    </div>
+
+    <div class="admin-grid">
+        <!-- Booking Management -->
+        <div class="admin-card" routerLink="/booking/admin">
+            <div class="card-icon">🎫</div>
+            <div class="card-content">
+                <h3>Booking & Schedules</h3>
+                <p>Monitor all bookings, cancel tickets, and manage bus availability.</p>
+            </div>
+            <div class="card-arrow">→</div>
+        </div>
+
+        <!-- Card Management -->
+        <div class="admin-card" routerLink="/cards/admin">
+            <div class="card-icon">💳</div>
+            <div class="card-content">
+                <h3>Smart Travel Cards</h3>
+                <p>Verify card applications, block/unblock cards, and manage card parameters.</p>
+            </div>
+            <div class="card-arrow">→</div>
+        </div>
+
+        <!-- Concession Management -->
+        <div class="admin-card" routerLink="/concession/admin">
+            <div class="card-icon">🎓</div>
+            <div class="card-content">
+                <h3>Student Concessions</h3>
+                <p>Review student details, verify documents, and approve/reject applications.</p>
+            </div>
+            <div class="card-arrow">→</div>
+        </div>
+    </div>
+</div>

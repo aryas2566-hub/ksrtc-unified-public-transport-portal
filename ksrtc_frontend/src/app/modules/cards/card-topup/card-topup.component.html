@@ -1,0 +1,25 @@
+<div class="topup-card">
+    <h3>Recharge Your Card</h3>
+
+    <div class="amount-presets">
+        <button *ngFor="let amt of amounts" class="preset-btn" [class.active]="amount === amt" (click)="setAmount(amt)">
+            ₹{{ amt }}
+        </button>
+    </div>
+
+    <div class="custom-amount">
+        <label class="label">Custom Amount</label>
+        <input type="number" [(ngModel)]="amount" placeholder="Enter amount">
+    </div>
+
+    <button class="btn-recharge" (click)="handleTopup()" [disabled]="loading || amount <= 0">
+        {{ loading ? 'Processing...' : 'Recharge Now' }}
+    </button>
+
+    <div *ngIf="message" class="success-msg">{{ message }}</div>
+    <div *ngIf="error" class="error-msg">{{ error }}</div>
+</div>
+
+<app-payment-modal *ngIf="showPaymentModal" #paymentModal [amount]="amount" (onConfirm)="processPayment($event)"
+    (onCancel)="showPaymentModal = false">
+</app-payment-modal>

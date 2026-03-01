@@ -1,0 +1,68 @@
+<div class="receipt-container" *ngIf="application">
+    <div class="receipt-card" id="printable-receipt">
+        <div class="receipt-header">
+            <div class="logo">🚌 KSRTC PORTAL</div>
+            <h3>Concession Application Receipt</h3>
+            <p class="receipt-no">Ref No: #CON{{ application.id }}</p>
+        </div>
+
+        <div class="receipt-body">
+            <div class="receipt-row">
+                <span class="label">Full Name:</span>
+                <span class="value">{{ application.full_name }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="label">Phone Number:</span>
+                <span class="value">{{ application.phone_number }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="label">Institution:</span>
+                <span class="value">{{ application.institution_name }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="label">Depot:</span>
+                <span class="value">{{ application.depot_name }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="label">Course:</span>
+                <span class="value">{{ application.course }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="label">Academic Year:</span>
+                <span class="value">{{ application.academic_year }}</span>
+            </div>
+            <div class="receipt-row">
+                <span class="label">Validity:</span>
+                <span class="value">{{ application.validity_months }} Months</span>
+            </div>
+            <div class="receipt-row total">
+                <span class="label">Fee Amount:</span>
+                <span class="value">₹{{ application.amount }}</span>
+            </div>
+            <div class="receipt-row status">
+                <span class="label">Current Status:</span>
+                <span class="value status-badge" [attr.data-status]="application.status">{{ application.status }}</span>
+            </div>
+        </div>
+
+        <div class="receipt-footer">
+            <p>Applied on: {{ application.applied_at | date:'medium' }}</p>
+            <p class="note">Please keep this receipt for your records. You will be notified once the administration
+                reviews your application.</p>
+        </div>
+    </div>
+
+    <div class="actions no-print">
+        <button class="btn-secondary" (click)="goBack()">Back to Dashboard</button>
+        <button class="btn-primary" (click)="printReceipt()">Print Receipt</button>
+    </div>
+</div>
+
+<div *ngIf="loading" class="loading-state">
+    <p>Generating Receipt...</p>
+</div>
+
+<div *ngIf="error" class="error-state">
+    <p>{{ error }}</p>
+    <button class="btn-secondary" (click)="goBack()">Back</button>
+</div>

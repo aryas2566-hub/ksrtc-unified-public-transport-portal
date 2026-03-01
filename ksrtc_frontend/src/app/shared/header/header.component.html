@@ -1,0 +1,32 @@
+<nav class="navbar">
+
+  <div class="logo-section" routerLink="/">
+    <div class="logo-symbol">🚌</div>
+    <div class="brand-name">KSRTC PORTAL</div>
+  </div>
+
+  <!-- PUBLIC HEADER (Before Login) -->
+  <ul class="nav-links" *ngIf="!isLoggedIn">
+    <li routerLink="/">Home</li>
+    <li routerLink="/about">About Us</li>
+
+    <li routerLink="/login">Login</li>
+    <li routerLink="/register">Register</li>
+    <li routerLink="/complaints">Feedback/Complaints</li>
+  </ul>
+
+  <!-- LOGGED IN HEADER (After Login) -->
+  <ul class="nav-links" *ngIf="isLoggedIn">
+    <li routerLink="/">Home</li>
+    <li routerLink="/booking/create">Booking</li>
+    <li routerLink="/booking/history">My Booking</li>
+
+
+    <li routerLink="/cards">Card</li>
+    <li routerLink="/concession/status">Concessions</li>
+    <li routerLink="/complaints">Feedback/Complaints</li>
+    <li *ngIf="isAdmin" routerLink="/cards/admin-dashboard" class="admin-nav-link">System Admin</li>
+    <li class="logout-link" (click)="logout()">Logout</li>
+  </ul>
+
+</nav>

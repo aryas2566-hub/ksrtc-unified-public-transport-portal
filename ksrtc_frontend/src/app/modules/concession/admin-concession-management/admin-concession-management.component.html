@@ -1,0 +1,81 @@
+<div class="admin-container">
+    <div class="admin-header">
+        <button class="btn-back" routerLink="/cards/admin-dashboard">
+            <span class="icon">←</span> Back to Dashboard
+        </button>
+        <h1>Student Concession Management</h1>
+        <p>Review and process student concession applications.</p>
+        <div class="search-box">
+            <input type="text" [(ngModel)]="filterText" placeholder="Search by App ID, Name or Institution..."
+                class="search-input">
+        </div>
+    </div>
+
+    <div *ngIf="loading" class="loader">Loading...</div>
+
+    <div *ngIf="!loading" class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>App ID</th>
+                    <th>Student Name</th>
+                    <th>Age</th>
+                    <th>Institution</th>
+                    <th>Academic Year</th>
+                    <th>Document</th>
+                    <th>Status</th>
+                    <th>Rejection Reason</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let app of filteredApplications">
+                    <td>#{{ app.id }}</td>
+                    <td>{{ app.full_name }}</td>
+                    <td>{{ app.age }}</td>
+                    <td>{{ app.institution_name }}</td>
+                    <td>{{ app.academic_year }}</td>
+                    <td>
+                        <a [href]="getViewUrl(app.document)" target="_blank" class="doc-link">View document</a>
+                    </td>
+                    <td>
+                        <span class="badge" [class.pending]="app.status === 'PENDING'"
+                            [class.approved]="app.status === 'APPROVED'" [class.rejected]="app.status === 'REJECTED'">
+                            {{ app.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <div *ngIf="app.status === 'PENDING'">
+                            <input type="text" [(ngModel)]="rejectionReasons[app.id]" placeholder="Reason for rejection"
+                                class="reason-input">
+                        </div>
+                        <div *ngIf="app.status === 'REJECTED'">
+                            <span *ngIf="!editingReason[app.id]" class="reason-text">
+                                {{ app.rejection_reason || 'N/A' }}
+                                <button class="btn-xs-edit"
+                                    (click)="startEditing(app.id, app.rejection_reason)">✏️</button>
+                            </span>
+                            <div *ngIf="editingReason[app.id]" class="edit-mode">
+                                <input type="text" [(ngModel)]="rejectionReasons[app.id]" class="reason-input">
+                                <div class="edit-actions">
+                                    <button class="btn-save" (click)="updateReason(app.id)">Save</button>
+                                    <button class="btn-cancel" (click)="cancelEditing(app.id)">Cancel</button>
+                                </div>
+                            </div>
+                        </div>
+                        <span *ngIf="app.status === 'APPROVED'">-</span>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <button *ngIf="app.status === 'PENDING' || app.status === 'REJECTED'" class="btn-approve"
+                                (click)="approve(app.id)">Approve</button>
+                            <button *ngIf="app.status === 'PENDING'" class="btn-reject"
+                                (click)="reject(app.id)">Reject</button>
+                            <span *ngIf="app.status === 'APPROVED'">Processed</span>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>

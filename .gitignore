@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+env/
+venv/
+.venv/
+*.sqlite3
+
+# Node / Angular
+node_modules/
+dist/
+.angular/
+*.log
+
+# VS Code
+.vscode/
+.agent/
+.gemini/
+
+# OS
+.DS_Store
+Thumbs.db

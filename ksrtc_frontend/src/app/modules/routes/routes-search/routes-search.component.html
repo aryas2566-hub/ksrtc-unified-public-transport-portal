@@ -1,0 +1,34 @@
+<form class="search-bar" #searchForm="ngForm" (ngSubmit)="searchBuses()">
+
+  <!-- FROM -->
+  <div class="field">
+    <label>From</label>
+    <input type="text" name="from" placeholder="Enter source" [(ngModel)]="from" required />
+  </div>
+
+  <!-- TO -->
+  <div class="field">
+    <label>To</label>
+    <input type="text" name="to" placeholder="Enter destination" [(ngModel)]="to" required />
+  </div>
+
+  <!-- DATE -->
+  <div class="field">
+    <label>Date of Journey</label>
+    <input type="date" name="date" [(ngModel)]="date" [min]="todayDate" required />
+  </div>
+
+  <!-- QUICK BUTTONS -->
+  <div class="quick-buttons">
+    <button type="button" (click)="setToday()">Today</button>
+    <button type="button" (click)="setTomorrow()">Tomorrow</button>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-btn">
+    <button type="submit" [disabled]="!searchForm.valid">
+      🔍 Search Buses
+    </button>
+  </div>
+
+</form>

@@ -1,0 +1,120 @@
+<div class="modal-overlay" (click)="close()">
+    <!-- Background Blur Decorative Elements -->
+    <div class="glow-bg"></div>
+
+    <div class="premium-modal" (click)="$event.stopPropagation()">
+        <div class="header">
+            <div class="brand">
+                <span class="ksrtc-logo">KSRTC</span>
+                <span class="divider"></span>
+                <span class="secure-tag">Secure Pay</span>
+            </div>
+            <button class="close-btn" (click)="close()">&times;</button>
+        </div>
+
+        <div class="amount-banner">
+            <div class="info">
+                <span class="label">Payable Amount</span>
+                <span class="val">₹{{ amount | number:'1.2-2' }}</span>
+            </div>
+            <div class="order-id">TXN_{{ 124567 | number }}</div>
+        </div>
+
+        <div class="gateway-body">
+            <!-- Sidebar / Tabs -->
+            <div class="payment-tabs">
+                <button [class.active]="activeTab === 'upi'" (click)="setTab('upi')">
+                    <span class="icon">⚡</span> UPI
+                </button>
+                <button [class.active]="activeTab === 'card'" (click)="setTab('card')">
+                    <span class="icon">💳</span> Cards
+                </button>
+                <button [class.active]="activeTab === 'netbanking'" (click)="setTab('netbanking')">
+                    <span class="icon">🏦</span> Net Banking
+                </button>
+            </div>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- UPI Content -->
+                <div *ngIf="activeTab === 'upi'" class="content-panel">
+                    <h3>Select UPI App</h3>
+                    <div class="upi-grid">
+                        <div class="upi-item" [class.selected]="selectedUpi === 'gpay'" (click)="selectedUpi = 'gpay'">
+                            <div class="upi-logo gpay"></div>
+                            <span>Google Pay</span>
+                        </div>
+                        <div class="upi-item" [class.selected]="selectedUpi === 'phonepe'"
+                            (click)="selectedUpi = 'phonepe'">
+                            <div class="upi-logo phonepe"></div>
+                            <span>PhonePe</span>
+                        </div>
+                        <div class="upi-item" [class.selected]="selectedUpi === 'paytm'"
+                            (click)="selectedUpi = 'paytm'">
+                            <div class="upi-logo paytm"></div>
+                            <span>Paytm</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Card Content -->
+                <div *ngIf="activeTab === 'card'" class="content-panel">
+                    <h3>Card Details</h3>
+                    <div class="card-form">
+                        <div class="input-group">
+                            <label>Card Number</label>
+                            <input type="text" placeholder="XXXX XXXX XXXX XXXX" [(ngModel)]="cardData.number">
+                        </div>
+                        <div class="row">
+                            <div class="input-group">
+                                <label>Expiry</label>
+                                <input type="text" placeholder="MM/YY" [(ngModel)]="cardData.expiry">
+                            </div>
+                            <div class="input-group">
+                                <label>CVV</label>
+                                <input type="password" placeholder="***" maxlength="3" [(ngModel)]="cardData.cvv">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Net Banking (Simple List) -->
+                <div *ngIf="activeTab === 'netbanking'" class="content-panel">
+                    <h3>Popular Banks</h3>
+                    <div class="bank-list">
+                        <div class="bank-item">SBI</div>
+                        <div class="bank-item">HDFC Bank</div>
+                        <div class="bank-item">ICICI Bank</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-footer">
+            <button class="btn-pay" [disabled]="processing" (click)="confirmPayment()">
+                <span *ngIf="!processing">Confirm & Pay</span>
+                <span *ngIf="processing" class="loader-box">
+                    <span class="spinner-dot"></span>
+                    <span>Processing Securely...</span>
+                </span>
+            </button>
+            <p class="trust-footer">🛡️ Fully encrypted SSL transaction</p>
+        </div>
+
+        <!-- Transitions / Overlays -->
+        <div *ngIf="status === 'success'" class="overlay-full success">
+            <div class="anim-container">
+                <div class="success-icon">✓</div>
+                <div class="msg">Payment Successful</div>
+            </div>
+        </div>
+
+        <div *ngIf="status === 'error'" class="overlay-full error">
+            <div class="anim-container">
+                <div class="error-icon">✕</div>
+                <div class="msg">Transaction Failed</div>
+                <button class="btn-retry" (click)="status = 'idle'; processing = false">Back</button>
+            </div>
+        </div>
+    </div>
+</div>

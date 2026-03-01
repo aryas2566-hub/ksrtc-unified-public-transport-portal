@@ -1,0 +1,27 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <h2>Create Account</h2>
+
+    <div class="input-group">
+      <label>Username</label>
+      <input type="text" placeholder="Choose a username" [(ngModel)]="userData.username" />
+    </div>
+
+    <div class="input-group">
+      <label>Email Address</label>
+      <input type="email" placeholder="Enter your email" [(ngModel)]="userData.email" />
+    </div>
+
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" placeholder="Create a password" [(ngModel)]="userData.password" />
+    </div>
+
+    <button class="auth-btn" (click)="register()">Register Now</button>
+
+    <p class="auth-link">
+      Already have an account?
+      <a routerLink="/login">Login</a>
+    </p>
+  </div>
+</div>

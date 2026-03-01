@@ -1,0 +1,65 @@
+<div class="admin-container">
+    <div class="admin-header">
+        <div class="header-main">
+            <button class="btn-back" routerLink="/cards/admin-dashboard">
+                <span class="icon">←</span> Back to Dashboard
+            </button>
+            <div>
+                <h1>Card Management</h1>
+                <p>Admin Control Panel for KSRTC Travel Cards</p>
+            </div>
+        </div>
+        <input type="text" class="search-bar" placeholder="Search by name or card number..." [(ngModel)]="filterText">
+    </div>
+
+    <div *ngIf="loading" class="loading-state">
+        <p>Loading card registry...</p>
+    </div>
+
+    <div *ngIf="!loading && cards.length > 0" class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Card Holder</th>
+                    <th>Card Number</th>
+                    <th>Depot</th>
+                    <th>Balance</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let c of filteredCards">
+                    <td>
+                        <div style="font-weight: 600;">{{ c.full_name || 'Anonymous' }}</div>
+                        <div style="font-size: 0.8rem; opacity: 0.6;">{{ c.email }}</div>
+                    </td>
+                    <td class="card-num">{{ c.card_number }}</td>
+                    <td>{{ c.depot || 'N/A' }}</td>
+                    <td>₹{{ c.balance }}</td>
+                    <td>
+                        <span class="status-badge" [class.active]="c.is_active" [class.blocked]="!c.is_active">
+                            {{ c.is_active ? 'ACTIVE' : 'BLOCKED' }}
+                        </span>
+                    </td>
+                    <td>
+                        <button *ngIf="c.is_active" class="btn-block" (click)="handleBlock(c.id)">
+                            Block Card
+                        </button>
+                        <button *ngIf="!c.is_active" class="btn-activate" (click)="handleUnblock(c.id)">
+                            Activate Card
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div *ngIf="!loading && cards.length === 0" class="no-data">
+        <p>No travel cards found in the system.</p>
+    </div>
+
+    <div *ngIf="error" class="error-msg">
+        {{ error }}
+    </div>
+</div>

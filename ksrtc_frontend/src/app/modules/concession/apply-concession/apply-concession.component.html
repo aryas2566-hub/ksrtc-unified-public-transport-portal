@@ -1,0 +1,107 @@
+<div class="apply-container">
+    <h2>{{ isEditMode ? 'Edit Concession Application' : 'Apply for Student Concession' }}</h2>
+
+    <div *ngIf="success" class="success-message">
+        <h3>{{ isEditMode ? 'Application Updated Successfully!' : 'Application Submitted Successfully!' }}</h3>
+        <p>{{ isEditMode ? 'Your changes have been saved.' : 'Your application is now being reviewed by the
+            administration. You can track the status in the dashboard.' }}</p>
+        <button class="btn-submit" routerLink="/concession/status">View Status</button>
+    </div>
+
+    <form *ngIf="!success" [formGroup]="applyForm" (ngSubmit)="onSubmit()">
+        <div class="form-grid">
+            <div class="form-group full-width">
+                <label for="full_name">Full Name (as in Student ID)</label>
+                <input type="text" id="full_name" formControlName="full_name" placeholder="Enter your full name">
+                <div *ngIf="f['full_name'].touched && f['full_name'].errors" class="error-message">
+                    Name is required
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="phone_number">Phone Number</label>
+                <input type="text" id="phone_number" formControlName="phone_number" placeholder="Enter phone number">
+                <div *ngIf="f['phone_number'].touched && f['phone_number'].errors" class="error-message">
+                    Valid phone number is required
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="academic_year">Academic Year</label>
+                <input type="text" id="academic_year" formControlName="academic_year" placeholder="e.g., 2025-26">
+                <div *ngIf="f['academic_year'].touched && f['academic_year'].errors" class="error-message">
+                    Academic year is required
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="institution_name">Institution Name</label>
+                <input type="text" id="institution_name" formControlName="institution_name"
+                    placeholder="Enter school/college name">
+                <div *ngIf="f['institution_name'].touched && f['institution_name'].errors" class="error-message">
+                    Institution name is required
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="depot_name">Depot Name</label>
+                <input type="text" id="depot_name" formControlName="depot_name" placeholder="Enter nearest KSRTC Depot">
+                <div *ngIf="f['depot_name'].touched && f['depot_name'].errors" class="error-message">
+                    Depot name is required
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="course">Course/Class</label>
+                <input type="text" id="course" formControlName="course" placeholder="e.g., B.Tech S4">
+                <div *ngIf="f['course'].touched && f['course'].errors" class="error-message">
+                    Course info is required
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="age">Age</label>
+                <input type="number" id="age" formControlName="age" placeholder="Enter your age">
+                <div *ngIf="f['age'].touched && f['age'].errors" class="error-message">
+                    <span *ngIf="f['age'].errors['required']">Age is required</span>
+                    <span *ngIf="f['age'].errors['max']">Concession is only available for students up to 25 years
+                        old</span>
+                    <span *ngIf="f['age'].errors['min']">Invalid age</span>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="validity_months">Concession Validity</label>
+                <select id="validity_months" formControlName="validity_months">
+                    <option [ngValue]="3">3 Months (₹300)</option>
+                    <option [ngValue]="6">6 Months (₹600)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="document">Student ID / Bonafide Certificate</label>
+                <input type="file" id="document" (change)="onFileChange($event)" class="file-input">
+                <div *ngIf="isEditMode && existingDocumentUrl" class="existing-file">
+                    <span class="file-icon">📄</span>
+                    <a [href]="existingDocumentUrl" target="_blank">View current document</a>
+                    <span class="file-note">(Leave empty to keep current file)</span>
+                </div>
+                <div *ngIf="f['document'].touched && f['document'].errors" class="error-message">
+                    Document is required
+                </div>
+            </div>
+        </div>
+
+        <div *ngIf="errorMessage" class="error-message" style="text-align: center; margin-top: 10px;">
+            {{ errorMessage }}
+        </div>
+
+        <button type="submit" class="btn-submit" [disabled]="applyForm.invalid || loading">
+            {{ loading ? 'Processing...' : (isEditMode ? 'Update Application' : 'Submit Application') }}
+        </button>
+    </form>
+
+    <app-payment-modal *ngIf="showPaymentModal" [amount]="paymentAmount" (onConfirm)="onPaymentConfirm($event)"
+        (onCancel)="showPaymentModal = false">
+    </app-payment-modal>
+</div>

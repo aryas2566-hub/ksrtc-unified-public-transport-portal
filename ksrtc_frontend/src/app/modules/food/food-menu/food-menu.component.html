@@ -1,0 +1,51 @@
+<div class="food-menu-page">
+    <section class="menu-hero">
+        <div class="container">
+            <h1>KSRTC Onboard Dining</h1>
+            <p>Savor the flavors of Kerala while you travel. Fresh, hygienic, and delicious meals delivered to your
+                seat.</p>
+        </div>
+    </section>
+
+    <section class="menu-content" *ngIf="!loading">
+        <div class="container">
+            <div class="category-nav">
+                <button *ngFor="let cat of foodCategories" [class.active]="selectedCategory === cat"
+                    (click)="setCategory(cat)">
+                    {{ cat }}
+                </button>
+            </div>
+
+            <div class="food-grid">
+                <div class="food-card" *ngFor="let item of filteredItems">
+                    <div class="food-image-placeholder">
+                        <span class="category-badge">{{ item.category }}</span>
+                        <div class="food-icon">🍽️</div>
+                    </div>
+                    <div class="food-details">
+                        <div class="header">
+                            <h3>{{ item.name }}</h3>
+                            <span class="price">₹{{ item.price }}</span>
+                        </div>
+                        <p class="description">{{ item.description }}</p>
+                        <div class="footer">
+                            <span class="availability">
+                                <i class="dot" [class.available]="item.is_available"></i>
+                                {{ item.is_available ? 'Available' : 'Sold Out' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="no-results" *ngIf="filteredItems.length === 0">
+                <p>No items found in this category.</p>
+            </div>
+        </div>
+    </section>
+
+    <div class="loading-state" *ngIf="loading">
+        <div class="bus-loader">🚌</div>
+        <p>Preparing the menu...</p>
+    </div>
+</div>

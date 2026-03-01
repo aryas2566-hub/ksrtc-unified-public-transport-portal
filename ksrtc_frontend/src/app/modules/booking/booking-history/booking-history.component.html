@@ -1,0 +1,137 @@
+<div class="history-page">
+    <div class="container">
+        <div class="page-header">
+            <span class="badge-accent">Travel History</span>
+            <h1>My Bookings</h1>
+            <p>Manage and download your electronic boarding passes</p>
+        </div>
+
+        <!-- Loading State -->
+        <div *ngIf="loading" class="state-container">
+            <div class="bus-loader">🚌</div>
+            <p>Authenticating your records...</p>
+        </div>
+
+        <!-- Empty State -->
+        <div *ngIf="!loading && bookings.length === 0" class="state-container empty">
+            <div class="icon-circle">🎞️</div>
+            <h3>No Active Boarding Passes</h3>
+            <p>You haven't booked any journeys yet. Let's plan your next trip.</p>
+            <button class="btn-primary" routerLink="/">Browse Schedules</button>
+        </div>
+
+        <!-- Bookings List -->
+        <div *ngIf="!loading && bookings.length > 0" class="bookings-list">
+            <div class="boarding-pass" *ngFor="let b of bookings">
+
+                <!-- Left Section: Main Details -->
+                <div class="pass-main">
+                    <div class="pass-header">
+                        <div class="carrier">
+                            <img src="assets/ksrtc_logo.png" alt="" class="mini-logo"
+                                onerror="this.style.display='none'">
+                            <div class="carrier-text">
+                                <h3>KSRTC</h3>
+                                <span>Official State Transport</span>
+                            </div>
+                        </div>
+                        <div class="ticket-status-label" [ngClass]="getStatusClass(b.status)">
+                            {{ b.status }}
+                        </div>
+                    </div>
+
+                    <div class="pass-content">
+                        <div class="trip-route">
+                            <div class="stop">
+                                <label>FROM</label>
+                                <h2>{{ b.schedule.route.source }}</h2>
+                                <span class="time">{{ b.schedule.departure_time }}</span>
+                            </div>
+
+                            <div class="route-map">
+                                <div class="date-chip">{{ b.schedule.travel_date | date:'EEE, MMM d' }}</div>
+                                <div class="track-line">
+                                    <i class="dot"></i>
+                                    <div class="line"></div>
+                                    <span class="bus-icon">🚌</span>
+                                    <div class="line"></div>
+                                    <i class="dot"></i>
+                                </div>
+                                <div class="bus-id">BUS NO: {{ b.schedule.bus.bus_number }}</div>
+                            </div>
+
+                            <div class="stop text-right">
+                                <label>TO</label>
+                                <h2>{{ b.schedule.route.destination }}</h2>
+                                <span class="time">{{ b.schedule.arrival_time }}</span>
+                            </div>
+                        </div>
+
+                        <div class="passengers-summary">
+                            <div class="p-chips">
+                                <span class="p-chip" *ngFor="let p of b.passengers">
+                                    {{ p.name }} (Seat {{ p.seat_number }})
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="pass-details-footer">
+                            <div class="grid-item">
+                                <label>CONTACT</label>
+                                <p>{{ b.passenger_phone }}</p>
+                            </div>
+                            <div class="grid-item">
+                                <label>TOTAL SEATS</label>
+                                <p class="highlight">{{ b.passengers?.length || 1 }}</p>
+                            </div>
+                            <div class="grid-item">
+                                <label>SERVICE TYPE</label>
+                                <p>{{ b.schedule.bus.bus_type }}</p>
+                            </div>
+                            <div class="grid-item">
+                                <label>TOTAL FARE</label>
+                                <p>₹{{ b.total_amount }}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Section: Stub -->
+                <div class="pass-stub">
+                    <div class="stub-header">
+                        <label>TICKET #</label>
+                        <span>{{ b.id }}</span>
+                    </div>
+
+                    <div class="stub-info">
+                        <div class="status-badge" [ngClass]="getStatusClass(b.status)">
+                            {{ b.status }}
+                        </div>
+                    </div>
+
+                    <div class="stub-actions">
+                        <div class="departure-notice" *ngIf="b.status === 'BOOKED' && b.schedule.is_departed">
+                            ⚠️ Bus already departed
+                        </div>
+                        <button class="btn-primary-small" (click)="viewTicket(b.id)">
+                            VIEW RECEIPT
+                        </button>
+                        <button class="btn-review" (click)="rateBus(b.schedule.bus.id)">
+                            RATE & REVIEW
+                        </button>
+                        <button class="btn-cancel-pass" *ngIf="b.status === 'BOOKED' && !b.schedule.is_departed"
+                            (click)="cancelBooking(b.id)">
+                            CANCEL TRIP
+                        </button>
+                        <div class="refund-msg" *ngIf="b.status === 'CANCELLED'">
+                            REFUNDED
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Perforation Line -->
+                <div class="perforation"></div>
+            </div>
+        </div>
+    </div>
+</div>

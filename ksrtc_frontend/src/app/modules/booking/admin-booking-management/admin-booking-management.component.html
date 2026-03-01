@@ -1,0 +1,375 @@
+<div class="admin-container">
+    <div class="admin-header">
+        <div class="header-main">
+            <button class="btn-back" routerLink="/cards/admin-dashboard">
+                <span class="icon">←</span> Back to Dashboard
+            </button>
+            <h1>Booking & Bus Management</h1>
+        </div>
+        <div class="tabs">
+            <button [class.active]="activeTab === 'bookings'" (click)="switchTab('bookings')">Bookings</button>
+            <button [class.active]="activeTab === 'schedules'" (click)="switchTab('schedules')">Schedules</button>
+            <button [class.active]="activeTab === 'buses'" (click)="switchTab('buses')">Buses</button>
+            <button [class.active]="activeTab === 'routes'" (click)="switchTab('routes')">Routes</button>
+            <button [class.active]="activeTab === 'food'" (click)="switchTab('food')">Food Menu</button>
+            <button [class.active]="activeTab === 'complaints'" (click)="switchTab('complaints')">Complaints</button>
+        </div>
+    </div>
+
+    <div *ngIf="loading" class="loader">Loading...</div>
+
+    <div *ngIf="!loading && !showForm" class="content-area">
+        <div class="table-header-actions" *ngIf="activeTab !== 'bookings' && activeTab !== 'complaints'">
+            <button class="btn-add" (click)="openAddForm()">+ Add New {{ activeTab.slice(0, -1) | titlecase }}</button>
+        </div>
+
+        <!-- Bookings Table -->
+        <div *ngIf="activeTab === 'bookings'" class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Passenger</th>
+                        <th>Bus #</th>
+                        <th>Route</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let booking of bookings">
+                        <td>#{{ booking.id }}</td>
+                        <td>{{ getPassengerDisplay(booking) }}</td>
+                        <td>{{ booking.schedule?.bus?.bus_number }}</td>
+                        <td>{{ booking.schedule?.route?.source }} - {{ booking.schedule?.route?.destination }}</td>
+                        <td>{{ booking.booking_date | date:'shortDate' }}</td>
+                        <td>
+                            <span class="badge" [class.booked]="booking.status === 'BOOKED'"
+                                [class.cancelled]="booking.status === 'CANCELLED'">
+                                {{ booking.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <button *ngIf="booking.status === 'BOOKED'" class="btn-cancel"
+                                (click)="cancelBooking(booking.id)">Cancel</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Schedules Table -->
+        <div *ngIf="activeTab === 'schedules'" class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Bus #</th>
+                        <th>Route</th>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Fare</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let s of schedules">
+                        <td>#{{ s.id }}</td>
+                        <td>{{ s.bus?.bus_number }}</td>
+                        <td>{{ s.route?.source }} - {{ s.route?.destination }}</td>
+                        <td>{{ s.travel_date | date:'shortDate' }}</td>
+                        <td>
+                            {{ s.departure_time }} - {{ s.arrival_time }}
+                            <div *ngIf="s.is_reached" class="reached-indicator">Reached</div>
+                            <div *ngIf="s.is_departed && !s.is_reached" class="departed-indicator">Departed</div>
+                        </td>
+                        <td>₹{{ s.fare }}</td>
+                        <td class="actions-cell">
+                            <button class="btn-edit" (click)="openEditForm(s)">Edit</button>
+                            <button class="btn-delete" (click)="deleteEntity(s.id)">Remove</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Buses Table -->
+        <div *ngIf="activeTab === 'buses'" class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Bus Number</th>
+                        <th>Type</th>
+                        <th>Total Seats</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let b of buses">
+                        <td>#{{ b.id }}</td>
+                        <td>{{ b.bus_number }}</td>
+                        <td>{{ b.bus_type }}</td>
+                        <td>{{ b.total_seats }}</td>
+                        <td class="actions-cell">
+                            <button class="btn-edit" (click)="openEditForm(b)">Edit</button>
+                            <button class="btn-delete" (click)="deleteEntity(b.id)">Delete</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Routes Table -->
+        <div *ngIf="activeTab === 'routes'" class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>#</th>
+                        <th>Source</th>
+                        <th>Destination</th>
+                        <th>Dist (km)</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let r of routes">
+                        <td>#{{ r.id }}</td>
+                        <td>{{ r.route_number }}</td>
+                        <td>{{ r.source }}</td>
+                        <td>{{ r.destination }}</td>
+                        <td>{{ r.distance_km }}</td>
+                        <td class="actions-cell">
+                            <button class="btn-edit" (click)="openEditForm(r)">Edit</button>
+                            <button class="btn-delete" (click)="deleteEntity(r.id)">Delete</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Food Menu Table -->
+        <div *ngIf="activeTab === 'food'" class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Price</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let f of foodItems">
+                        <td>#{{ f.id }}</td>
+                        <td>{{ f.name }}</td>
+                        <td>{{ f.category }}</td>
+                        <td>₹{{ f.price }}</td>
+                        <td>
+                            <span class="badge" [class.booked]="f.is_available" [class.cancelled]="!f.is_available">
+                                {{ f.is_available ? 'Available' : 'Unavailable' }}
+                            </span>
+                        </td>
+                        <td class="actions-cell">
+                            <button class="btn-edit" (click)="openEditForm(f)">Edit</button>
+                            <button class="btn-delete" (click)="deleteEntity(f.id)">Delete</button>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Complaints Table -->
+        <div *ngIf="activeTab === 'complaints'" class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Category</th>
+                        <th>Subject</th>
+                        <th>Details</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let c of complaints">
+                        <td>#{{ c.id }}</td>
+                        <td>{{ c.user_name || 'Guest' }}</td>
+                        <td>
+                            <span class="category-tag" [class.review]="c.category === 'REVIEW'"
+                                [class.lost]="c.category === 'LOST_CARD'">
+                                {{ c.category }}
+                            </span>
+                        </td>
+                        <td>{{ c.subject }}</td>
+                        <td class="details-cell">
+                            <div *ngIf="c.category === 'REVIEW'">
+                                <strong>Bus:</strong> {{ c.bus_number }} | <strong>Rating:</strong> {{ c.rating }}/5
+                            </div>
+                            <div *ngIf="c.category === 'LOST_CARD'">
+                                <strong>Card #:</strong> {{ c.card_number }}
+                            </div>
+                            <div class="desc-preview">{{ c.description | slice:0:50 }}{{ (c.description &&
+                                c.description.length > 50) ? '...' : '' }}</div>
+                        </td>
+                        <td>
+                            <span class="badge" [class.booked]="c.status === 'BLOCKED' || c.status === 'RESOLVED'"
+                                [class.pending]="c.status === 'PENDING'">
+                                {{ c.status }}
+                            </span>
+                        </td>
+                        <td class="actions-cell">
+                            <button *ngIf="c.category === 'LOST_CARD' && c.status === 'PENDING'" class="btn-block"
+                                (click)="goToCardManagement(c.card_number)">Go to Card Page</button>
+                            <button *ngIf="c.category === 'CONCESSION' && c.status === 'PENDING'" class="btn-block"
+                                (click)="goToConcessionManagement(c.concession_id)">Go to Concession Page</button>
+                            <button *ngIf="c.category !== 'LOST_CARD' && c.status === 'PENDING'" class="btn-edit"
+                                (click)="resolveComplaint(c.id)">Resolve</button>
+                            <span *ngIf="c.status !== 'PENDING'">No Actions</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Forms Area -->
+    <div *ngIf="!loading && showForm" class="form-container">
+        <div class="form-card">
+            <h2>{{ editMode ? 'Edit' : 'Add' }} {{ activeTab.slice(0, -1) | titlecase }}</h2>
+
+            <form (ngSubmit)="saveEntity()" #entityForm="ngForm">
+                <!-- Bus Form -->
+                <div *ngIf="activeTab === 'buses'" class="form-grid">
+                    <div class="form-group">
+                        <label>Bus Number</label>
+                        <input type="text" [(ngModel)]="currentEntity.bus_number" name="bus_number" required
+                            placeholder="e.g. KL-15-A-1234">
+                    </div>
+                    <div class="form-group">
+                        <label>Bus Type</label>
+                        <select [(ngModel)]="currentEntity.bus_type" name="bus_type" required>
+                            <option value="AC">AC</option>
+                            <option value="NON_AC">Non AC</option>
+                            <option value="VOLVO">Volvo</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Total Seats</label>
+                        <input type="number" [(ngModel)]="currentEntity.total_seats" name="total_seats" required
+                            min="1">
+                    </div>
+                </div>
+
+                <!-- Route Form -->
+                <div *ngIf="activeTab === 'routes'" class="form-grid">
+                    <div class="form-group">
+                        <label>Route Number</label>
+                        <input type="text" [(ngModel)]="currentEntity.route_number" name="route_number" required
+                            placeholder="e.g. R-101">
+                    </div>
+                    <div class="form-group">
+                        <label>Source</label>
+                        <input type="text" [(ngModel)]="currentEntity.source" name="source" required
+                            placeholder="e.g. Trivandrum">
+                    </div>
+                    <div class="form-group">
+                        <label>Destination</label>
+                        <input type="text" [(ngModel)]="currentEntity.destination" name="destination" required
+                            placeholder="e.g. Ernakulam">
+                    </div>
+                    <div class="form-group">
+                        <label>Distance (km)</label>
+                        <input type="number" [(ngModel)]="currentEntity.distance_km" name="distance_km" required
+                            step="0.1">
+                    </div>
+                </div>
+
+                <!-- Food Item Form -->
+                <div *ngIf="activeTab === 'food'" class="form-grid">
+                    <div class="form-group">
+                        <label>Item Name</label>
+                        <input type="text" [(ngModel)]="currentEntity.name" name="name" required
+                            placeholder="e.g. Veg Burger">
+                    </div>
+                    <div class="form-group">
+                        <label>Category</label>
+                        <select [(ngModel)]="currentEntity.category" name="category" required>
+                            <option value="Breakfast">Breakfast</option>
+                            <option value="Lunch">Lunch</option>
+                            <option value="Snacks">Snacks</option>
+                            <option value="Beverages">Beverages</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label>Description</label>
+                        <textarea [(ngModel)]="currentEntity.description" name="description" required
+                            placeholder="Describe the food item..." rows="2"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Price (₹)</label>
+                        <input type="number" [(ngModel)]="currentEntity.price" name="price" required min="1">
+                    </div>
+                    <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 25px;">
+                        <input type="checkbox" [(ngModel)]="currentEntity.is_available" name="is_available"
+                            id="is_available">
+                        <label for="is_available" style="margin-bottom: 0;">Is Available?</label>
+                    </div>
+                </div>
+
+                <!-- Schedule Form -->
+                <div *ngIf="activeTab === 'schedules'" class="form-grid">
+                    <div class="form-group">
+                        <label>Select Bus</label>
+                        <select [(ngModel)]="currentEntity.bus" name="bus" required>
+                            <option *ngFor="let b of buses" [value]="b.id">{{ b.bus_number }} ({{ b.bus_type }})
+                            </option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Select Route</label>
+                        <select [(ngModel)]="currentEntity.route" name="route" required>
+                            <option *ngFor="let r of routes" [value]="r.id">{{ r.source }} - {{ r.destination }}
+                                (#{{
+                                r.route_number }})</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Travel Date</label>
+                        <input type="date" [(ngModel)]="currentEntity.travel_date" name="travel_date" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Departure Time</label>
+                        <input type="time" [(ngModel)]="currentEntity.departure_time" name="departure_time" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Arrival Time</label>
+                        <input type="time" [(ngModel)]="currentEntity.arrival_time" name="arrival_time" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Fare (₹)</label>
+                        <input type="number" [(ngModel)]="currentEntity.fare" name="fare" required>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <div class="disabled-hint" *ngIf="!entityForm.form.valid && !editMode">
+                        <span class="icon">ℹ️</span>
+                        {{ activeTab === 'schedules' ? 'Please select a bus, route, and date to continue.' : 'All fields
+                        marked with a label are required.' }}
+                    </div>
+                    <button type="button" class="btn-secondary" (click)="closeForm()">Cancel</button>
+                    <button type="submit" class="btn-primary" [disabled]="!entityForm.form.valid">
+                        {{ editMode ? 'Update' : 'Add' }} {{ activeTab.slice(0, -1) | titlecase }}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,80 @@
+<div class="status-container">
+    <h2>My Concession Applications</h2>
+
+    <div *ngIf="loading" style="text-align: center; padding: 20px;">
+        Loading...
+    </div>
+
+    <div *ngIf="!loading && applications.length === 0" class="no-data">
+        <p>You haven't applied for any concessions yet.</p>
+        <a routerLink="/concession/apply" class="btn-apply">Apply Now</a>
+    </div>
+
+    <div *ngIf="!loading && applications.length > 0" class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>App ID</th>
+                    <th>Name</th>
+                    <th>Institution</th>
+                    <th>Depot</th>
+                    <th>Validity</th>
+                    <th>Amount</th>
+                    <th>Applied On</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Rejection Reason</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let app of applications">
+                    <td>#{{ app.id }}</td>
+                    <td>{{ app.full_name }}</td>
+                    <td>{{ app.institution_name }}</td>
+                    <td>{{ app.depot_name }}</td>
+                    <td>{{ app.validity_months }} Months</td>
+                    <td>₹{{ app.amount }}</td>
+                    <td>{{ app.applied_at | date:'mediumDate' }}</td>
+                    <td>
+                        <span class="badge" [ngClass]="'badge-' + app.status">
+                            {{ app.status }}
+                        </span>
+                    </td>
+                    <td>
+                        <span class="badge" [ngClass]="'badge-payment-' + app.payment_status">
+                            {{ app.payment_status }}
+                        </span>
+                    </td>
+                    <td>
+                        <span *ngIf="app.status === 'REJECTED' && app.rejection_reason" class="reason-text">
+                            {{ app.rejection_reason }}
+                        </span>
+                        <span *ngIf="app.status !== 'REJECTED' || !app.rejection_reason">-</span>
+                    </td>
+                    <td>
+                        <div class="action-group">
+                            <button *ngIf="app.status === 'APPROVED' && app.payment_status === 'PENDING'"
+                                class="btn-pay" (click)="onPay(app)">
+                                Pay Fee
+                            </button>
+                            <a *ngIf="app.status === 'PENDING' || app.status === 'REJECTED'" class="btn-edit"
+                                [routerLink]="['/concession/apply', app.id]">
+                                Edit
+                            </a>
+                            <a class="btn-receipt" [routerLink]="['/concession/receipt', app.id]">
+                                Receipt
+                            </a>
+                        </div>
+                        <span
+                            *ngIf="app.payment_status === 'COMPLETED' && app.status !== 'PENDING' && app.status !== 'APPROVED'">-</span>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <app-payment-modal *ngIf="showPaymentModal" #paymentModal [amount]="selectedAmount"
+        (onConfirm)="processPayment($event)" (onCancel)="showPaymentModal = false">
+    </app-payment-modal>
+</div>

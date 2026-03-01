@@ -1,0 +1,26 @@
+<div class="auth-container">
+  <div class="auth-card">
+    <h2>Welcome Back</h2>
+
+    <div class="input-group">
+      <label>Username</label>
+      <input type="text" placeholder="Enter your username" name="username" [(ngModel)]="userData.username" />
+    </div>
+
+    <div class="input-group">
+      <label>Password</label>
+      <input type="password" placeholder="Enter your password" name="password" [(ngModel)]="userData.password" />
+    </div>
+
+    <button class="auth-btn" (click)="login()">Login</button>
+
+    <p class="auth-link">
+      <a routerLink="/forgot-password">Forgot password?</a>
+    </p>
+
+    <p class="auth-link">
+      Don’t have an account?
+      <a routerLink="/register">Register</a>
+    </p>
+  </div>
+</div>
